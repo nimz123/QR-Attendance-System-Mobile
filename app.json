@@ -20,7 +20,10 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.edulectrical.attendance"
+      "package": "com.edulectrical.attendance",
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -61,6 +64,16 @@
     ],
     "web": {
       "output": "single"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a356ea5b-aa18-46e7-a7ae-2d96d45a4fb4"
+      }
     }
   }
 }
