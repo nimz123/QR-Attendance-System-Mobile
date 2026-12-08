@@ -1,56 +1,71 @@
-# Welcome to your Expo app 👋
+# Edulectrical Check-In Tablet
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An Expo app for a shared tablet. A teacher sets it up by scanning the QR code from **Tablet Setup**
+on the website, and students then check in to that teacher's current class. Everything else
+(accounts, passwords, history) is done on the website. To disconnect a tablet, the teacher uses
+**Tablet Setup > Disconnect** there; **Change Teacher** on the tablet only scans a new teacher's QR. The app talks to the web project's server;
+the full specification is `docs/TABLET_APP_PROMPT.md` in that project.
 
-## Get started
+## Set up
 
-1. Install dependencies
+1. Start the server in the web project (`docker compose up -d`).
+2. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` to the computer's LAN address,
+   for example `http://192.168.100.8:5001`. Do not use `localhost`: on a tablet that means the
+   tablet. Restart Expo after changing it.
+3. `npm install`
 
-   ```bash
-   npm install
-   ```
+## Run in Expo Go
 
-2. Start the app
+Put the tablet and the computer on the same Wi-Fi, run `npx expo start`, and open the project in
+Expo Go.
 
-   ```bash
-   npx expo start
-   ```
+## Try it
 
-In the output, you'll find options to open the app in a
+Run `docker compose exec app npm run db:seed` in the web project for demo accounts (password
+`demo1234`). Sign in as `demo.teacher1` on the website, open Tablet Setup and scan the QR code.
+Students 900001 to 900006 can check in by name and password, or with **My Check-in QR** from the
+website.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Browser demo
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+For showing the app on a shared screen:
 
 ```bash
-npm run reset-project
+npm run demo
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Open the address it prints (`http://127.0.0.1:5100`) in Chrome and allow the camera. The webcam
+scans the QR codes, so show them from a phone signed in to the website. The demo saves real check-ins
+to the server in `.env`. It is not a way to run the tablet: use Expo Go or the APK for that.
 
-### Other setup steps
+## Build an APK
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+The server address is built into the APK. EAS builds take it from the variables stored in EAS, not
+from your `.env` file, with one set for each build profile in `eas.json`.
 
-## Learn more
+Set up once:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest env:set --name EXPO_PUBLIC_API_URL --value http://192.168.100.8:5001 --environment preview --visibility plaintext
+npx eas-cli@latest env:set --name EXPO_PUBLIC_API_URL --value https://your-domain.com --environment production --visibility plaintext
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Then build a test APK (`preview`) or the live one (`production`):
 
-## Join the community
+```bash
+npx eas-cli@latest build --platform android --profile preview
+npx eas-cli@latest build --platform android --profile production
+```
 
-Join our community of developers creating universal apps.
+Check the stored address with `npx eas-cli@latest env:list --environment production`. Rebuild if a
+server moves. Plain `http` is allowed for the local network; use `https` for a server reachable from
+the internet.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Checks
+
+```bash
+npx tsc --noEmit
+npx expo lint
+npx expo-doctor
+```
