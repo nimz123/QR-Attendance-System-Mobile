@@ -30,7 +30,7 @@ export function SetupScreen() {
       <Card>
         <Heading title="Set Up Tablet" />
         <Text style={styles.text}>
-          Ask your teacher to open Tablet Setup on the website and scan the QR code.
+          Teachers: open Tablet Setup on the website, then scan your QR code with this tablet.
         </Text>
         {notice ? <Message kind={notice.kind}>{notice.text}</Message> : null}
         {error ? <Message kind="error">{error}</Message> : null}
